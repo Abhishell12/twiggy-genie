@@ -23,3 +23,5 @@ Any Node host (for example Render): build `npm install`, start `npm start`, set 
 JSON-file storage (single instance), ETA measured from the city centre, replies and order updates stream over SSE, group links live in memory for 1 hour.
 
 Note: pass/fail is a heuristic check (asked, refused or built a cart, with no constraint violation), not a full comparison with each expected outcome. Cost shows 0 because token prices were not configured.
+
+Eval failure (task 6): the request named "Spice House 7", which has no exact match in the dataset. The cart stayed empty, which the heuristic counted as a fail. Change made after this run: Genie is now told to say the restaurant was not found and ask before using another. Scores above are from before this change.
