@@ -1,0 +1,23 @@
+# Twiggy Genie
+Food ordering with a Commerce API, a remote MCP server and the Genie agent.
+
+## Run
+1. Install Node.js 20.12+.
+2. Put `restaurants.json` and `dishes.json` (and the intents file as `intents.json`) from the dataset zip into `data/`. Without them a tiny sample is used.
+3. Copy `.env.example` to `.env` and add a free Groq key.
+4. `npm install`, then `npm start`, then open http://localhost:3000. `npm test` runs guardrail tests.
+
+## Test token and MCP
+    curl -X POST http://localhost:3000/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Mumbai","budget":500}'
+Run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, URL `http://localhost:3000/mcp`, header `Authorization: Bearer <token>`.
+
+## Evals
+`npm run eval` (25 intents). Success is a heuristic (asked / refused / cart built); review it against the expected outcomes.
+
+Results: _paste your run here_
+
+## Deploy
+Any Node host (for example Render): build `npm install`, start `npm start`, set the `.env` variables. Commit the data JSON files.
+
+## Limits
+JSON-file storage (single instance), ETA measured from the city centre, replies and order updates stream over SSE, group links live in memory for 1 hour.
