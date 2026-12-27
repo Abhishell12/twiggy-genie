@@ -21,3 +21,5 @@ Any Node host (for example Render): build `npm install`, start `npm start`, set 
 
 ## Limits
 JSON-file storage (single instance), ETA measured from the city centre, replies and order updates stream over SSE, group links live in memory for 1 hour.
+
+Note: pass/fail is a heuristic check (asked, refused or built a cart, with no constraint violation), not a full comparison with each expected outcome. Cost shows 0 because token prices were not configured.
