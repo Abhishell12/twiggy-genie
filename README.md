@@ -14,7 +14,7 @@ Run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, URL `http://l
 ## Evals
 `npm run eval` (25 intents). Success is a heuristic (asked / refused / cart built); review it against the expected outcomes.
 
-Results: _paste your run here_
+Results: Tasks 25, passed 21, errors 0, constraint violations 0, avg tool calls 2.24, avg latency 28078 ms, total tokens 229480, cost USD 0.0000
 
 ## Deploy
 Any Node host (for example Render): build `npm install`, start `npm start`, set the `.env` variables. Commit the data JSON files.

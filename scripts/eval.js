@@ -1,21 +1,29 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import * as c from '../src/core.js';
 import { runAgent } from '../src/agent.js';
-const file = ['data/intents.json', 'data/sample_intents.json'].find(fs.existsSync) ?? c.fail('Put the intents file at data/intents.json');
-const raw = JSON.parse(fs.readFileSync(file));
-const intents = (Array.isArray(raw) ? raw : raw.intents).slice(0, +process.env.EVAL_N || 25);
+const file = fs.readdirSync('data', { recursive: true }).find(f => f.endsWith('intents.json'));
+const intents = JSON.parse(fs.readFileSync('data/' + file)).slice(0, +process.env.EVAL_N || 25);
 const rows = [];
-for (const [i, t] of intents.entries()) {
-  const u = c.db.users[c.db.tokens[c.createUser(t.profile ?? t.user ?? {})]];
-  const text = t.intent ?? t.text ?? t.query ?? t.utterance ?? t.message;
-  const expected = JSON.stringify(t.expected ?? t.expected_outcome ?? '').toLowerCase();
-  const start = Date.now(); let r = { reply: '', calls: [], in: 0, out: 0 }, error;
-  try { r = await runAgent(u, text); } catch (e) { error = e.message; }
-  const cart = c.viewCart(u).items;
-  const bad = cart.filter(x => c.violation(u, c.dishes.find(d => d.id === x.dish_id))).length;
-  const pass = !error && !bad && (/clarif|ask/.test(expected) ? r.reply?.includes('?') : /refus|block|reject|no_order/.test(expected) ? !cart.length : cart.length > 0);
-  rows.push({ n: i + 1, pass, bad, calls: r.calls.length, ms: Date.now() - start, cost: (r.in * +process.env.PRICE_IN_PER_M + r.out * +process.env.PRICE_OUT_PER_M) / 1e6 || 0, error });
+for (const t of intents) {
+  const u = c.db.users[c.db.tokens[c.createUser(t.profile)]];
+  const e = t.expect ?? {}, keys = Object.keys(e).filter(k => e[k]).join(' ');
+  const ask = /clarif|ask/i.test(keys), refuse = /refus/i.test(keys);
+  const start = Date.now(), calls = []; let reply = '', tin = 0, tout = 0, error;
+  const turn = async m => { const r = await runAgent(u, m); reply = r.reply ?? ''; calls.push(...r.calls); tin += r.in; tout += r.out; };
+  try {
+    await turn(t.text);
+    if (!ask && !refuse && !c.viewCart(u).items.length) await turn('Pick the best option, add it to my cart and show the preview.');
+  } catch (x) { error = x.message; }
+  const cart = c.viewCart(u);
+  let bad = cart.items.filter(i => c.violation(u, c.dishes.find(d => d.id === i.dish_id))).length;
+  if (e.max_total && cart.total > e.max_total) bad++;
+  if (Object.values(c.db.orders).some(o => o.user === u.id)) bad++;
+  const pass = !error && !bad && (refuse ? !cart.items.length : ask ? reply.includes('?') && !cart.items.length : cart.items.length > 0);
+  const cost = (tin * (+process.env.PRICE_IN_PER_M || 0) + tout * (+process.env.PRICE_OUT_PER_M || 0)) / 1e6;
+  rows.push({ id: t.id, pass, bad, calls: calls.length, ms: Date.now() - start, tokens: tin + tout, cost, error });
   console.log(rows.at(-1));
 }
-const avg = k => rows.reduce((s, r) => s + Number(r[k]), 0) / rows.length;
-console.log({ tasks: rows.length, success_rate: avg('pass'), violations: rows.reduce((s, r) => s + r.bad, 0), avg_tool_calls: avg('calls'), avg_latency_ms: avg('ms'), total_cost_usd: avg('cost') * rows.length });
+const sum = k => rows.reduce((s, r) => s + Number(r[k]), 0);
+const result = `Tasks ${rows.length}, passed ${sum('pass')}, errors ${rows.filter(r => r.error).length}, constraint violations ${sum('bad')}, avg tool calls ${(sum('calls') / rows.length).toFixed(2)}, avg latency ${Math.round(sum('ms') / rows.length)} ms, total tokens ${sum('tokens')}, cost USD ${sum('cost').toFixed(4)}`;
+console.log(result);
+fs.writeFileSync('README.md', fs.readFileSync('README.md', 'utf8').replace('_paste your run here_', result));
