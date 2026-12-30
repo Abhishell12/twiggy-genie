@@ -1,27 +1,72 @@
-# Twiggy Genie
-Food ordering with a Commerce API, a remote MCP server and the Genie agent.
+# 🍔 Twiggy Genie — AI-Powered Food Ordering
 
-## Run
-1. Install Node.js 20.12+.
-2. Put `restaurants.json` and `dishes.json` (and the intents file as `intents.json`) from the dataset zip into `data/`. Without them a tiny sample is used.
-3. Copy `.env.example` to `.env` and add a free Groq key.
-4. `npm install`, then `npm start`, then open http://localhost:3000. `npm test` runs guardrail tests.
+An AI-powered food ordering platform that enables users to discover restaurants, manage carts and place orders through natural-language conversations.
 
-## Test token and MCP
-    curl -X POST http://localhost:3000/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Mumbai","budget":500}'
-Run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, URL `http://localhost:3000/mcp`, header `Authorization: Bearer <token>`.
+Built with **Node.js, Groq AI and Model Context Protocol (MCP)**, Twiggy Genie supports its own AI assistant and external MCP-compatible clients.
 
-## Evals
-`npm run eval` (25 intents). Success is a heuristic (asked / refused / cart built); review it against the expected outcomes.
+## 🛠️ Tech Stack
+- Node.js, Express.js, TypeScript
+- Groq API (AI Tool Calling)
+- Model Context Protocol (MCP)
+- JSON-based storage
+- Server-Sent Events (SSE)
 
-Results: Tasks 25, passed 21, errors 0, constraint violations 0, avg tool calls 2.24, avg latency 28078 ms, total tokens 229480, cost USD 0.0000
+## ✨ Features
+- AI-powered restaurant discovery and food ordering.
+- Dietary and allergen-aware recommendations.
+- Restaurant, menu and delivery ETA filters.
+- Cart management and order tracking.
+- Eight authenticated MCP tools.
+- Order preview and confirmation before checkout.
+- Backend guardrails against unsafe orders and prompt injection.
+- Automated evaluation of sample user intents.
 
-## Deploy
-Any Node host (for example Render): build `npm install`, start `npm start`, set the `.env` variables. Commit the data JSON files.
+## 🔌 MCP Tools
+`search_restaurants` · `get_menu` · `add_to_cart` · `view_cart` · `preview_order` · `place_order` · `track_order` · `cancel_order`
 
-## Limits
-JSON-file storage (single instance), ETA measured from the city centre, replies and order updates stream over SSE, group links live in memory for 1 hour.
+**Endpoint:** `/mcp` | **Authentication:** Bearer Token
 
-Note: pass/fail is a heuristic check (asked, refused or built a cart, with no constraint violation), not a full comparison with each expected outcome. Cost shows 0 because token prices were not configured.
+## 🚀 Getting Started
 
-Eval failure (task 6): the request named "Spice House 7", which has no exact match in the dataset. The cart stayed empty, which the heuristic counted as a fail. Change made after this run: Genie is now told to say the restaurant was not found and ask before using another. Scores above are from before this change.
+**Prerequisite:** Node.js 20.12+
+
+1. Add `restaurants.json`, `dishes.json` and `intents.json` to `data/`.
+2. Copy `.env.example` to `.env` and configure your Groq API key.
+3. Run:
+
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:3000.
+
+Run tests and evaluations:
+
+```bash
+npm test
+npm run eval
+```
+
+## 📊 Evaluation Results
+
+| Metric | Result |
+|---|---:|
+| Intents evaluated | 25 |
+| Passed | 21 |
+| Errors | 0 |
+| Constraint violations | 0 |
+| Average tool calls | 2.24 |
+| Average latency | 28.08 sec |
+
+*Evaluation uses heuristic success checks, not complete expected-outcome matching. API cost is reported as $0 because token pricing was not configured.*
+
+## ⚠️ Limitations
+- JSON-file storage (single-instance).
+- ETA calculated from city centre.
+- SSE-based streaming.
+- Group-order links expire after one hour.
+
+## 👨‍💻 Author
+
+**Abhishek Sharma** · [GitHub](https://github.com/YOUR_USERNAME) · [LinkedIn](YOUR_LINKEDIN_URL)
